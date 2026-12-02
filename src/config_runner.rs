@@ -112,6 +112,7 @@ pub fn run_config(config: &BenchmarkConfig) -> Result<ConfigRunResult> {
         suite: BenchmarkSuite {
             program: config.program.name.clone(),
             benchmarks,
+            metadata: None,
         },
         budgets,
     })

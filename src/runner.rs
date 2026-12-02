@@ -42,6 +42,7 @@ pub fn run_demo(program_path: &Path) -> Result<BenchmarkSuite> {
     Ok(BenchmarkSuite {
         program: "compute-demo".to_string(),
         benchmarks,
+        metadata: None,
     })
 }
 #[cfg(test)]

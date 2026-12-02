@@ -61,6 +61,7 @@ pub fn compare_suites(
 ) -> Result<SuiteReport> {
     validate_suite(baseline)?;
     validate_suite(current)?;
+    validate_compatibility(baseline, current)?;
 
     if !threshold.is_finite() || threshold < 0.0 {
         bail!("Invalid regression threshold");
@@ -119,6 +120,7 @@ mod tests {
         BenchmarkSuite {
             program: "example-amm".to_string(),
             benchmarks,
+            metadata: None,
         }
     }
 
@@ -206,6 +208,42 @@ mod tests {
 
         assert!(report.comparisons.iter().all(|r| r.delta == 0));
     }
+}
+pub fn validate_compatibility(baseline: &BenchmarkSuite, current: &BenchmarkSuite) -> Result<()> {
+    match (&baseline.metadata, &current.metadata) {
+        (Some(base), Some(head)) => {
+            if base.schema_version != head.schema_version {
+                bail!("Benchmark schema versions differ");
+            }
+
+            if base.engine != head.engine {
+                bail!("Execution engines differ");
+            }
+
+            if base.cuwatch_version != head.cuwatch_version {
+                bail!("CUWatch versions differ");
+            }
+
+            if base.runtime_lock_sha256 != head.runtime_lock_sha256 {
+                bail!("Runtime dependency fingerprints differ");
+            }
+
+            if base.config_sha256 != head.config_sha256 {
+                bail!("Benchmark configurations differ");
+            }
+        }
+
+        (None, None) => {}
+
+        _ => {
+            bail!(
+                "Cannot compare metadata-enabled \
+                 and legacy benchmark results"
+            );
+        }
+    }
+
+    Ok(())
 }
 pub fn save_suite(suite: &BenchmarkSuite, path: &Path) -> Result<()> {
     validate_suite(suite)?;

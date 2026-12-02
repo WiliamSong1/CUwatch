@@ -1,0 +1,25 @@
+{
+  "program": "compute-demo",
+  "benchmarks": [
+    {
+      "name": "single_log",
+      "compute_units": 170
+    },
+    {
+      "name": "multiple_logs",
+      "compute_units": 2130
+    },
+    {
+      "name": "read_account",
+      "compute_units": 736
+    }
+  ],
+  "metadata": {
+    "schema_version": 1,
+    "cuwatch_version": "0.1.0",
+    "engine": "mollusk",
+    "runtime_lock_sha256": "76092b5ea741e3c11b77d3cccbc79f5a340d704f90f00550f1cdfe94218d9c15",
+    "program_sha256": "a066a887ddc54653a491a4b90a9cda6578af27304abc57d995a0173f819a7e94",
+    "config_sha256": "63f562bf5a266db7c1c4b7c7bcbf38d9fa3145ceb23f96869cb7c64880f20769"
+  }
+}

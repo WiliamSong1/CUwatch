@@ -1,3 +1,4 @@
+use crate::metadata::BenchmarkMetadata;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -19,4 +20,8 @@ impl Benchmark {
 pub struct BenchmarkSuite {
     pub program: String,
     pub benchmarks: Vec<Benchmark>,
+
+    #[serde(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<BenchmarkMetadata>,
 }

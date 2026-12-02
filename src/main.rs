@@ -1,13 +1,13 @@
 mod benchmark;
 mod cli;
+mod config;
+mod config_runner;
+mod fingerprint;
+mod metadata;
 mod regression;
 mod report;
 mod runner;
 mod suite;
-
-mod config;
-mod config_runner;
-mod fingerprint;
 
 use anyhow::Result;
 use clap::Parser;
@@ -28,6 +28,8 @@ use config_runner::run_config;
 use fingerprint::hash_file;
 use report::print_budget_report;
 
+use metadata::BenchmarkMetadata;
+use sha2::{Digest, Sha256};
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
 
@@ -95,7 +97,18 @@ fn main() -> Result<ExitCode> {
 
             let binary_hash = hash_file(&benchmark_config.program.binary)?;
 
-            let result = run_config(&benchmark_config)?;
+            let mut result = run_config(&benchmark_config)?;
+
+            let runtime_lock_hash = hex::encode(Sha256::digest(include_bytes!("../Cargo.lock")));
+
+            result.suite.metadata = Some(BenchmarkMetadata {
+                schema_version: 1,
+                cuwatch_version: env!("CARGO_PKG_VERSION").to_string(),
+                engine: "mollusk".to_string(),
+                runtime_lock_sha256: runtime_lock_hash,
+                program_sha256: binary_hash.clone(),
+                config_sha256: config_hash.clone(),
+            });
 
             print_benchmark_suite(&result.suite);
 
