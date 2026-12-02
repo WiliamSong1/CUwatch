@@ -11,7 +11,7 @@ compute_budget = 1000
 [[scenarios]]
 name = "multiple_logs"
 data = [1]
-compute_budget = 1
+compute_budget = 5000
 
 [[scenarios]]
 name = "read_account"
