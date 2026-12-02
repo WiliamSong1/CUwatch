@@ -1,0 +1,70 @@
+
+name: CUWatch Performance Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.100.1 \
+            --profile minimal \
+            --component rustfmt \
+            --component clippy
+          rustup default 1.100.1
+
+      - name: Install SBF compiler
+        run: |
+          cargo install cargo-build-sbf \
+            --version 4.5.0 \
+            --locked
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Build CUWatch
+        run: cargo build --locked
+
+      - name: Run Clippy
+        run: cargo clippy --locked -- -D warnings
+
+      - name: Compile Solana program
+        working-directory: programs/compute-demo
+        run: |
+          cargo build-sbf \
+            --arch v0 \
+            --tools-version v1.57 \
+            --locked
+
+      - name: Run tests
+        run: cargo test --locked -- --include-ignored
+
+      - name: Execute benchmarks
+        run: |
+          cargo run --locked -- run-config \
+            cuwatch.toml \
+            --output benchmarks/ci-results.json
+
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cuwatch-results
+          path: benchmarks/ci-results.json

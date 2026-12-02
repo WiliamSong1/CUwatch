@@ -3,3 +3,5 @@ target/
 *-keypair.json
 .idea/
 .DS_Store
+.env
+.env.*

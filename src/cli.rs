@@ -30,6 +30,7 @@ pub enum Commands {
     },
 
     /// Compare two JSON benchmark suites
+    /// Compare two JSON benchmark suites
     CompareFiles {
         baseline: PathBuf,
 
@@ -37,6 +38,10 @@ pub enum Commands {
 
         #[arg(short, long, default_value_t = 10.0)]
         threshold: f64,
+
+        /// Save a Markdown comparison report
+        #[arg(long)]
+        markdown: Option<PathBuf>,
     },
 
     /// Execute the demo Solana program locally

@@ -3,13 +3,14 @@ mod cli;
 mod config;
 mod config_runner;
 mod fingerprint;
+mod markdown;
 mod metadata;
 mod regression;
 mod report;
 mod runner;
 mod suite;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
 use std::process::ExitCode;
 
@@ -28,8 +29,10 @@ use config_runner::run_config;
 use fingerprint::hash_file;
 use report::print_budget_report;
 
+use markdown::generate_markdown;
 use metadata::BenchmarkMetadata;
 use sha2::{Digest, Sha256};
+use std::fs;
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
 
@@ -59,6 +62,7 @@ fn main() -> Result<ExitCode> {
             baseline,
             current,
             threshold,
+            markdown,
         } => {
             let baseline_suite = load_suite(&baseline)?;
             let current_suite = load_suite(&current)?;
@@ -66,6 +70,15 @@ fn main() -> Result<ExitCode> {
             let report = compare_suites(&baseline_suite, &current_suite, threshold)?;
 
             print_suite_report(&report);
+
+            if let Some(path) = markdown {
+                let contents = generate_markdown(&report);
+
+                fs::write(&path, contents)
+                    .with_context(|| format!("Failed to write {}", path.display()))?;
+
+                println!("Markdown report saved to {}", path.display());
+            }
 
             let failed =
                 report.comparisons.iter().any(|r| r.is_regression) || !report.removed.is_empty();
