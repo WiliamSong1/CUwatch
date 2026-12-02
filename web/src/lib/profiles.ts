@@ -73,11 +73,19 @@ export function programLabel(
     if (id === "11111111111111111111111111111111") {
         return "System Program";
     }
+    if (
+        id ===
+        "ComputeBudget111111111111111111111111111111"
+    ) {
+        return "Compute Budget Program";
+    }
 
     return id.length > 16
         ? `${id.slice(0, 8)}...${id.slice(-6)}`
         : id;
+
 }
+
 
 function asObject(
     value: unknown

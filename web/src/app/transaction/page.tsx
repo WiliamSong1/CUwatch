@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 
 import {
+    calculateCoverage,
+    buildPartialFlameFrames,
+} from "../../lib/compute-coverage";
+
+import {
     analyzeTransaction,
     type TransactionData,
 } from "../../lib/transaction-logs";
@@ -67,9 +72,21 @@ export default function TransactionPage() {
         ? analyzeTransaction(transaction)
         : null;
 
-    const frames = analysis
-        ? buildFlameFrames(analysis.profile)
-        : [];
+    const coverage =
+        analysis && transaction
+            ? calculateCoverage(
+                analysis.profile,
+                transaction.runtime_compute_units
+            )
+            : null;
+
+    const frames =
+        analysis && transaction
+            ? buildPartialFlameFrames(
+                analysis.profile,
+                transaction.runtime_compute_units
+            )
+            : [];
 
     const invocations = analysis
         ? flattenInvocations(analysis.profile)
@@ -344,6 +361,92 @@ export default function TransactionPage() {
                             </dl>
                         </section>
 
+                        {coverage && (
+                            <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6">
+                                <h2 className="font-semibold">
+                                    Compute coverage
+                                </h2>
+
+                                <p className="mt-2 text-sm text-zinc-500">
+                                    Non-overlapping compute measurements
+                                    recovered from runtime logs.
+                                </p>
+
+                                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                                    <div className="rounded-lg border border-zinc-800 p-4">
+                                        <p className="text-xs text-zinc-500">
+                                            Measured compute
+                                        </p>
+
+                                        <p className="mt-2 font-mono text-xl text-violet-400">
+                                            {formatCU(coverage.measured_cu)}
+                                        </p>
+                                    </div>
+
+                                    <div className="rounded-lg border border-zinc-800 p-4">
+                                        <p className="text-xs text-zinc-500">
+                                            Uncovered difference
+                                        </p>
+
+                                        <p className="mt-2 font-mono text-xl text-amber-400">
+                                            {formatCU(coverage.uncovered_cu)}
+                                        </p>
+                                    </div>
+
+                                    <div className="rounded-lg border border-zinc-800 p-4">
+                                        <p className="text-xs text-zinc-500">
+                                            Compute coverage
+                                        </p>
+
+                                        <p className="mt-2 font-mono text-xl">
+                                            {coverage.coverage_percent === null
+                                                ? "Unknown"
+                                                : `${coverage.coverage_percent.toFixed(2)}%`}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {coverage.coverage_percent !== null && (
+                                    <div className="mt-6">
+                                        <div className="h-4 overflow-hidden rounded-full bg-amber-500/30">
+                                            <div
+                                                className="h-full rounded-full bg-violet-400"
+                                                style={{
+                                                    width: `${coverage.coverage_percent}%`,
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div className="mt-3 flex justify-between text-xs">
+          <span className="text-violet-400">
+            Measured coverage
+          </span>
+
+                                            <span className="text-amber-400">
+            Uncovered
+          </span>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {coverage.inconsistent && (
+                                    <p className="mt-4 text-sm text-rose-400">
+                                        Recovered compute exceeds the reported
+                                        transaction total. Proportional visualization
+                                        is disabled.
+                                    </p>
+                                )}
+
+                                <p className="mt-5 text-xs leading-relaxed text-zinc-500">
+                                    Coverage measures known inclusive compute
+                                    without double-counting nested invocations.
+                                    High coverage does not guarantee complete
+                                    exclusive attribution to individual programs.
+                                </p>
+                            </section>
+                        )}
+
+
                         <section className="rounded-xl border border-zinc-800 p-6">
                             <h2 className="mb-6 font-semibold">
                                 Compute flame graph
@@ -400,18 +503,84 @@ export default function TransactionPage() {
                                 </div>
                             ) : (
                                 <p className="text-sm text-zinc-400">
-                                    A proportional flame graph is
-                                    unavailable because compute attribution
-                                    is incomplete. Inspect the invocation
-                                    tree instead.
+                                    No reliable proportional graph can be generated
+                                    from the available measurements. Inspect the
+                                    invocation tree and raw runtime logs instead.
                                 </p>
                             )}
 
-                            <p className="mt-4 text-xs text-zinc-500">
-                                Widths represent logged compute,
-                                not elapsed time.
+                            <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                                Frame widths are proportional to total
+                                transaction compute. Unknown invocations
+                                have no assigned width. Empty space may
+                                represent uncovered compute or parent-side
+                                consumption. Horizontal position does not
+                                represent elapsed time.
                             </p>
+
+                            {!analysis.profile.complete_attribution && (
+                                <p className="mt-3 text-sm text-amber-400">
+                                    Partial visualization — some invocation
+                                    measurements are unavailable.
+                                </p>
+                            )}
                         </section>
+
+                        {coverage &&
+                            coverage.missing_measurements.length > 0 && (
+                                <section className="rounded-xl border border-amber-500/20 bg-zinc-900/40 p-6">
+                                    <h2 className="font-semibold text-amber-400">
+                                        Missing compute measurements
+                                    </h2>
+
+                                    <p className="mt-2 text-sm text-zinc-500">
+                                        These invocations do not have sufficient
+                                        runtime measurements for complete attribution.
+                                    </p>
+
+                                    <div className="mt-5 max-h-[400px] space-y-3 overflow-auto">
+                                        {coverage.missing_measurements.map(
+                                            (item) => (
+                                                <button
+                                                    key={item.id}
+                                                    type="button"
+                                                    onClick={() => setSelectedId(item.id)}
+                                                    className="w-full rounded-lg border border-zinc-800 p-4 text-left hover:bg-zinc-800/50"
+                                                >
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">
+                  {programLabel(item.program_id)}
+                </span>
+
+                                                        <span className="font-mono text-xs text-zinc-500">
+                  Depth {item.depth}
+                </span>
+                                                    </div>
+
+                                                    <p className="mt-2 break-all font-mono text-xs text-zinc-500">
+                                                        {item.program_id}
+                                                    </p>
+
+                                                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-amber-400">
+                                                        {item.missing_inclusive && (
+                                                            <span className="rounded border border-amber-500/20 px-2 py-1">
+                    Inclusive CU unavailable
+                  </span>
+                                                        )}
+
+                                                        {item.missing_exclusive && (
+                                                            <span className="rounded border border-amber-500/20 px-2 py-1">
+                    Exclusive CU unavailable
+                  </span>
+                                                        )}
+                                                    </div>
+                                                </button>
+                                            )
+                                        )}
+                                    </div>
+                                </section>
+                            )}
+
 
                         {selected && (
                             <section className="rounded-xl border border-violet-500/30 p-6">
