@@ -2,6 +2,7 @@ mod benchmark;
 mod cli;
 mod regression;
 mod report;
+mod runner;
 mod suite;
 
 use anyhow::Result;
@@ -11,8 +12,12 @@ use std::process::ExitCode;
 use benchmark::Benchmark;
 use cli::{Cli, Commands};
 use regression::compare;
-use report::{print_report, print_suite_report};
-use suite::{compare_suites, load_suite};
+
+use report::{print_benchmark_suite, print_report, print_suite_report};
+
+use runner::run_demo;
+
+use suite::{compare_suites, load_suite, save_suite};
 
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
@@ -25,6 +30,7 @@ fn main() -> Result<ExitCode> {
             threshold,
         } => {
             let baseline = Benchmark::new(&name, baseline);
+
             let current = Benchmark::new(&name, current);
 
             let result = compare(&baseline, &current, threshold)?;
@@ -58,6 +64,20 @@ fn main() -> Result<ExitCode> {
             } else {
                 Ok(ExitCode::SUCCESS)
             }
+        }
+
+        Commands::Bench { program, output } => {
+            let suite = run_demo(&program)?;
+
+            print_benchmark_suite(&suite);
+
+            if let Some(path) = output {
+                save_suite(&suite, &path)?;
+
+                println!("Results saved to {}", path.display());
+            }
+
+            Ok(ExitCode::SUCCESS)
         }
     }
 }

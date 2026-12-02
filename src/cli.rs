@@ -31,14 +31,21 @@ pub enum Commands {
 
     /// Compare two JSON benchmark suites
     CompareFiles {
-        /// Baseline JSON file
         baseline: PathBuf,
 
-        /// Current JSON file
         current: PathBuf,
 
-        /// Maximum allowed percentage increase
         #[arg(short, long, default_value_t = 10.0)]
         threshold: f64,
+    },
+
+    /// Execute the demo Solana program locally
+    Bench {
+        /// Path to the compiled Solana program
+        program: PathBuf,
+
+        /// Optional JSON output file
+        #[arg(short, long)]
+        output: Option<PathBuf>,
     },
 }

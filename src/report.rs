@@ -67,3 +67,21 @@ pub fn print_suite_report(report: &SuiteReport) {
         println!("\nPASS: All comparisons passed");
     }
 }
+pub fn print_benchmark_suite(suite: &crate::benchmark::BenchmarkSuite) {
+    println!("\nCUWatch — Execution Benchmark");
+    println!("Program: {}", suite.program);
+
+    println!("{}", "-".repeat(48));
+
+    println!("{:<24} {:>16}", "Scenario", "Compute Units");
+
+    println!("{}", "-".repeat(48));
+
+    for benchmark in &suite.benchmarks {
+        println!("{:<24} {:>16}", benchmark.name, benchmark.compute_units);
+    }
+
+    println!("{}", "-".repeat(48));
+
+    println!("Scenarios executed: {}", suite.benchmarks.len());
+}

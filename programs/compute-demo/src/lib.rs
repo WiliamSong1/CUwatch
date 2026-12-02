@@ -20,7 +20,7 @@ pub fn process_instruction(
         }
 
         Some(1) => {
-            for _ in 0..10 {
+            for _ in 0..20 {
                 msg!("Operation completed");
             }
         }

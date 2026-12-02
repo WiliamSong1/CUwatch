@@ -207,3 +207,13 @@ mod tests {
         assert!(report.comparisons.iter().all(|r| r.delta == 0));
     }
 }
+pub fn save_suite(suite: &BenchmarkSuite, path: &Path) -> Result<()> {
+    validate_suite(suite)?;
+
+    let contents =
+        serde_json::to_string_pretty(suite).context("Failed to serialize benchmark suite")?;
+
+    fs::write(path, contents).with_context(|| format!("Failed to write {}", path.display()))?;
+
+    Ok(())
+}
