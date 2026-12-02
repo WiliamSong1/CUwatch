@@ -83,6 +83,14 @@ export default function Home() {
               >
                 Transactions
               </Link>
+              <a
+                  href="https://github.com/WiliamSong1/CUwatch"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-zinc-400 transition-colors hover:text-white"
+              >
+                GitHub
+              </a>
               <Link
 
                   href="/compare"
@@ -119,17 +127,16 @@ export default function Home() {
               OPEN-SOURCE SOLANA INFRASTRUCTURE
             </div>
 
-            <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tighter md:text-7xl">
-              Performance is not
-              <br />
-              <span className="text-violet-400">
-              an afterthought.
-            </span>
-            </h1>
+            Every compute
+            <br />
+            <span className="text-violet-400">
+  unit counts.
+</span>
 
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
-              Benchmark Solana programs, detect compute regressions,
-              and ship more efficient on-chain software.
+              Benchmark Solana programs, visualize cross-program
+              invocations, and catch compute regressions before
+              they reach production.
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -286,7 +293,7 @@ export default function Home() {
               CUWatch
             </div>
 
-            <p>Open-source performance intelligence for Solana.</p>
+            <p>OPEN-SOURCE SOLANA PERFORMANCE TOOLKIT.</p>
 
             <a
                 href="https://github.com/WiliamSong1/cuwatch"

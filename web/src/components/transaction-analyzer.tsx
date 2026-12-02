@@ -34,7 +34,6 @@ import {
 import {
     flattenInvocations,
     programLabel,
-    buildFlameFrames,
     aggregatePrograms,
 } from "../lib/profiles";
 
@@ -166,7 +165,8 @@ function programColor(id: string) {
 
     return COLORS[hash % COLORS.length];
 }
-
+const EXAMPLE_SIGNATURE =
+    "CU32ikHZDJTuxTj21yzn748vMPa3h9bzMUcAvtuc8KT5TBRkGFk2jjByz8KrzLYuPWpNbZBmnhA4AbK5W8GzXFp";
 export default function TransactionAnalyzer() {
 
     const router = useRouter();
@@ -365,6 +365,35 @@ export default function TransactionAnalyzer() {
                         maxLength={88}
                         className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 font-mono text-sm outline-none focus:border-violet-400"
                     />
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+  <span className="text-zinc-500">
+  Don&apos;t have a transaction signature?
+</span>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setDraft(null);
+                                setCopyFeedback("");
+
+                                if (activeSignature === EXAMPLE_SIGNATURE) {
+                                    setAttempt((previous) => previous + 1);
+                                } else {
+                                    router.push(
+                                        `/transaction?signature=${encodeURIComponent(
+                                            EXAMPLE_SIGNATURE
+                                        )}`,
+                                        { scroll: false }
+                                    );
+                                }
+                            }}
+                            className="font-medium text-violet-400 transition-colors hover:text-violet-300"
+                        >
+                            Try an example transaction →
+                        </button>
+                    </div>
+
 
                     <button
                         type="submit"
