@@ -78,10 +78,24 @@ export default function Home() {
                 Docs
               </a>
               <Link
+                  href="/transaction"
+                  className="text-violet-400 hover:text-violet-300"
+              >
+                Transactions
+              </Link>
+              <Link
+
                   href="/compare"
                   className="flex items-center gap-2 rounded-lg border border-violet-500/40 px-5 py-3 text-violet-400 hover:bg-violet-500/10"
               >
                 Compare your results
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                  href="/transaction"
+                  className="flex items-center gap-2 rounded-lg border border-violet-500/40 px-5 py-3 text-violet-400 hover:bg-violet-500/10"
+              >
+                Analyze a transaction
                 <ArrowRight className="h-4 w-4" />
               </Link>
 
