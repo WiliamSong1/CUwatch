@@ -62,4 +62,19 @@ pub enum Commands {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Benchmark standard Solana token instructions
+    BenchToken {
+        /// Token program to execute
+        #[arg(value_enum)]
+        program: TokenKind,
+
+        /// Optional JSON output path
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+}
+#[derive(Debug, Clone, clap::ValueEnum)]
+pub enum TokenKind {
+    Legacy,
+    Token2022,
 }

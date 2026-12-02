@@ -9,6 +9,7 @@ mod regression;
 mod report;
 mod runner;
 mod suite;
+mod token_runner;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -29,10 +30,12 @@ use config_runner::run_config;
 use fingerprint::hash_file;
 use report::print_budget_report;
 
+use cli::TokenKind;
 use markdown::generate_markdown;
 use metadata::BenchmarkMetadata;
 use sha2::{Digest, Sha256};
 use std::fs;
+use token_runner::{TokenProgram, run_token_benchmarks};
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
 
@@ -144,6 +147,24 @@ fn main() -> Result<ExitCode> {
             } else {
                 Ok(ExitCode::SUCCESS)
             }
+        }
+        Commands::BenchToken { program, output } => {
+            let program = match program {
+                TokenKind::Legacy => TokenProgram::Legacy,
+                TokenKind::Token2022 => TokenProgram::Token2022,
+            };
+
+            let suite = run_token_benchmarks(program)?;
+
+            print_benchmark_suite(&suite);
+
+            if let Some(path) = output {
+                save_suite(&suite, &path)?;
+
+                println!("Results saved to {}", path.display());
+            }
+
+            Ok(ExitCode::SUCCESS)
         }
     }
 }

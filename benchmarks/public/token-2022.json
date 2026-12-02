@@ -1,0 +1,13 @@
+{
+  "program": "token-2022",
+  "benchmarks": [
+    {
+      "name": "transfer",
+      "compute_units": 1296
+    },
+    {
+      "name": "transfer_checked",
+      "compute_units": 1587
+    }
+  ]
+}
