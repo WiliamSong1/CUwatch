@@ -7,7 +7,12 @@ import {
     RequestDeduplicator,
     CapacityError,
 } from "../../../lib/api-protection";
-
+import {
+    distributedProtectionEnabled,
+    checkDistributedLimit,
+    getDistributedTransaction,
+    cacheDistributedTransaction,
+} from "../../../lib/distributed-protection";
 import {
     fetchSolanaTransaction,
     isValidSignature,
@@ -76,16 +81,62 @@ function rateLimitResponse(
     );
 }
 
-export async function POST(request: Request) {
-    const global = globalLimiter.check("global");
 
-    if (!global.allowed) {
-        return rateLimitResponse(global.retryAfter);
+export async function POST(request: Request) {
+    const distributed =
+        distributedProtectionEnabled();
+
+    // Do not silently fall back to process-local
+    // protection in production.
+    if (
+        process.env.VERCEL_ENV === "production" &&
+        !distributed
+    ) {
+        return NextResponse.json(
+            {
+                error:
+                    "Production API protection unavailable",
+            },
+            { status: 503 }
+        );
     }
 
-    const rate = clientLimiter.check(
-        clientKey(request)
-    );
+    let rate;
+
+    try {
+        if (distributed) {
+            rate = await checkDistributedLimit(
+                clientKey(request)
+            );
+        } else {
+            const global =
+                globalLimiter.check("global");
+
+            if (!global.allowed) {
+                return rateLimitResponse(
+                    global.retryAfter
+                );
+            }
+
+            rate = clientLimiter.check(
+                clientKey(request)
+            );
+        }
+    } catch {
+        return NextResponse.json(
+            {
+                error:
+                    "API protection service unavailable",
+            },
+            {
+                status: 503,
+                headers: {
+                    "Retry-After": "5",
+                    "Cache-Control": "no-store",
+                },
+            }
+        );
+    }
 
     if (!rate.allowed) {
         return rateLimitResponse(rate.retryAfter);
@@ -94,8 +145,13 @@ export async function POST(request: Request) {
     const headers = {
         "X-RateLimit-Remaining":
             String(rate.remaining),
+
         "Cache-Control": "no-store",
+
+        "X-CUWatch-Protection":
+            distributed ? "DISTRIBUTED" : "LOCAL",
     };
+
 
     try {
         const body = await readLimitedJson(
@@ -125,7 +181,21 @@ export async function POST(request: Request) {
             );
         }
 
-        const cached = cache.get(signature);
+
+        const localCached = cache.get(signature);
+
+        const cached =
+            localCached ??
+            (distributed
+                ? await getDistributedTransaction(
+                    signature
+                )
+                : null);
+
+        if (cached && !localCached) {
+            cache.set(signature, cached);
+        }
+
 
         if (cached) {
             return NextResponse.json(cached, {
@@ -143,6 +213,13 @@ export async function POST(request: Request) {
                     await fetchSolanaTransaction(
                         signature
                     );
+
+                if (distributed) {
+                    await cacheDistributedTransaction(
+                        signature,
+                        result
+                    );
+                }
 
                 cache.set(signature, result);
 
