@@ -1,158 +1,201 @@
 
 import { NextResponse } from "next/server";
 
+import {
+    TTLCache,
+    RateLimiter,
+    RequestDeduplicator,
+    CapacityError,
+} from "../../../lib/api-protection";
 
-interface RpcTransaction {
-    slot: number;
-    blockTime?: number | null;
-    version?: number | "legacy";
-    meta: {
-        err: unknown;
-        fee: number;
-        computeUnitsConsumed?: number | null;
-        logMessages?: string[] | null;
-    } | null;
+import {
+    fetchSolanaTransaction,
+    isValidSignature,
+    readLimitedJson,
+    RpcError,
+} from "../../../lib/solana-rpc";
+
+import type {
+    TransactionData,
+} from "../../../lib/transaction-logs";
+
+const cache = new TTLCache<TransactionData>(
+    256,
+    10 * 60 * 1000
+);
+
+const clientLimiter = new RateLimiter(
+    20,
+    60 * 1000
+);
+
+const globalLimiter = new RateLimiter(
+    120,
+    60 * 1000,
+    1
+);
+
+const deduplicator =
+    new RequestDeduplicator<TransactionData>(8);
+
+function clientKey(request: Request): string {
+    // Only trust a client IP header when a controlled
+    // reverse proxy guarantees that it overwrites it.
+    if (
+        process.env.TRUST_PROXY_IP === "true"
+    ) {
+        const forwarded = request.headers
+            .get("x-forwarded-for")
+            ?.split(",")[0]
+            ?.trim();
+
+        if (forwarded && forwarded.length <= 64) {
+            return forwarded;
+        }
+    }
+
+    // Safe shared fallback for local development.
+    return "shared-client";
 }
 
-interface RpcResponse {
-    result?: RpcTransaction | null;
-    error?: {
-        code: number;
-        message: string;
-    };
+function rateLimitResponse(
+    retryAfter: number
+) {
+    return NextResponse.json(
+        {
+            error:
+                "Too many requests. Try again shortly.",
+        },
+        {
+            status: 429,
+            headers: {
+                "Retry-After": String(retryAfter),
+                "Cache-Control": "no-store",
+            },
+        }
+    );
 }
 
 export async function POST(request: Request) {
-    let body: unknown;
+    const global = globalLimiter.check("global");
 
-    try {
-        body = await request.json();
-    } catch {
-        return NextResponse.json(
-            { error: "Invalid JSON request" },
-            { status: 400 }
-        );
+    if (!global.allowed) {
+        return rateLimitResponse(global.retryAfter);
     }
 
-    const signature =
-        typeof body === "object" &&
-        body !== null &&
-        "signature" in body &&
-        typeof body.signature === "string"
-            ? body.signature.trim()
-            : "";
+    const rate = clientLimiter.check(
+        clientKey(request)
+    );
 
-    // Preliminary Base58 syntax validation.
-    const validSignature =
-        /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature);
-
-    if (!validSignature) {
-        return NextResponse.json(
-            { error: "Invalid Solana transaction signature" },
-            { status: 400 }
-        );
+    if (!rate.allowed) {
+        return rateLimitResponse(rate.retryAfter);
     }
 
-    const rpcUrl =
-        process.env.SOLANA_RPC_URL ??
-        "https://api.mainnet-beta.solana.com";
+    const headers = {
+        "X-RateLimit-Remaining":
+            String(rate.remaining),
+        "Cache-Control": "no-store",
+    };
 
     try {
-        const response = await fetch(rpcUrl, {
-            method: "POST",
+        const body = await readLimitedJson(
+            request.body,
+            1024,
+            413
+        );
 
-            headers: {
-                "Content-Type": "application/json",
-            },
+        const signature =
+            typeof body === "object" &&
+            body !== null &&
+            "signature" in body &&
+            typeof body.signature === "string"
+                ? body.signature.trim()
+                : "";
 
-            body: JSON.stringify({
-                jsonrpc: "2.0",
-                id: 1,
-                method: "getTransaction",
-                params: [
-                    signature,
-                    {
-                        encoding: "json",
-                        commitment: "confirmed",
-                        maxSupportedTransactionVersion: 1,
-                    },
-                ],
-            }),
-
-            cache: "no-store",
-            signal: AbortSignal.timeout(15000),
-        });
-
-        if (response.status === 429) {
+        if (!isValidSignature(signature)) {
             return NextResponse.json(
                 {
                     error:
-                        "RPC rate limit reached. Try again shortly.",
+                        "Invalid Solana transaction signature",
                 },
-                { status: 429 }
-            );
-        }
-
-        if (!response.ok) {
-            return NextResponse.json(
-                { error: "Solana RPC request failed" },
-                { status: 502 }
-            );
-        }
-
-        const data: RpcResponse = await response.json();
-
-        if (data.error) {
-            return NextResponse.json(
                 {
-                    error: `Solana RPC error (${data.error.code})`,
+                    status: 400,
+                    headers,
+                }
+            );
+        }
+
+        const cached = cache.get(signature);
+
+        if (cached) {
+            return NextResponse.json(cached, {
+                headers: {
+                    ...headers,
+                    "X-CUWatch-Cache": "HIT",
                 },
-                { status: 502 }
-            );
+            });
         }
 
-        if (!data.result) {
-            return NextResponse.json(
-                {
-                    error:
-                        "Transaction not found or unavailable from this RPC provider",
-                },
-                { status: 404 }
-            );
-        }
-
-        const transaction = data.result;
-        const meta = transaction.meta;
-
-        if (!meta) {
-            return NextResponse.json(
-                { error: "Transaction metadata is unavailable" },
-                { status: 422 }
-            );
-        }
-
-        return NextResponse.json({
-            schema_version: 1,
-            source: "solana-rpc",
-            network: "mainnet",
+        const transaction = await deduplicator.run(
             signature,
-            slot: transaction.slot,
-            block_time: transaction.blockTime ?? null,
-            version: transaction.version ?? "legacy",
-            execution_success: meta.err === null,
-            execution_error: meta.err,
-            fee_lamports: meta.fee,
-            runtime_compute_units:
-                meta.computeUnitsConsumed ?? null,
-            logs: meta.logMessages ?? null,
+            async () => {
+                const result =
+                    await fetchSolanaTransaction(
+                        signature
+                    );
+
+                cache.set(signature, result);
+
+                return result;
+            }
+        );
+
+        return NextResponse.json(transaction, {
+            headers: {
+                ...headers,
+                "X-CUWatch-Cache": "MISS",
+            },
         });
-    } catch {
+    } catch (error) {
+        if (error instanceof CapacityError) {
+            return NextResponse.json(
+                { error: error.message },
+                {
+                    status: 503,
+                    headers: {
+                        ...headers,
+                        "Retry-After": "5",
+                    },
+                }
+            );
+        }
+
+        if (error instanceof RpcError) {
+            return NextResponse.json(
+                { error: error.message },
+                {
+                    status: error.status,
+                    headers: {
+                        ...headers,
+                        ...(error.retryAfter
+                            ? {
+                                "Retry-After":
+                                    String(error.retryAfter),
+                            }
+                            : {}),
+                    },
+                }
+            );
+        }
+
         return NextResponse.json(
             {
-                error:
-                    "Unable to retrieve transaction from Solana RPC",
+                error: "Unexpected server error",
             },
-            { status: 502 }
+            {
+                status: 500,
+                headers,
+            }
         );
     }
 }
