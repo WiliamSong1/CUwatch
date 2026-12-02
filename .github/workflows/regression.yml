@@ -1,0 +1,91 @@
+
+name: CUWatch Regression Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+
+      - name: Install SBF compiler
+        run: |
+          cargo install cargo-build-sbf --version 4.5.0 --locked
+
+      - name: Build CUWatch
+        run: cargo build --release --locked
+
+      - name: Prepare baseline
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach \
+            "$RUNNER_TEMP/cuwatch-base" \
+            "$BASE_SHA"
+
+      - name: Compile baseline program
+        run: |
+          cd "$RUNNER_TEMP/cuwatch-base/programs/compute-demo"
+          cargo build-sbf --arch v0 --tools-version v1.57 -- --locked
+
+      - name: Compile current program
+        working-directory: programs/compute-demo
+        run: |
+          cargo build-sbf --arch v0 --tools-version v1.57 -- --locked
+
+      - name: Execute benchmarks
+        run: |
+          mkdir -p ci-results
+
+          BIN="$PWD/target/release/cuwatch"
+          CONFIG="$PWD/cuwatch.toml"
+          OUTPUT="$PWD/ci-results"
+          BASE="$RUNNER_TEMP/cuwatch-base"
+
+          cp "$CONFIG" "$BASE/cuwatch.toml"
+
+          "$BIN" run-config "$BASE/cuwatch.toml" \
+            --output "$OUTPUT/baseline.json"
+
+          "$BIN" run-config "$CONFIG" \
+            --output "$OUTPUT/current.json"
+
+      - name: Compare performance
+        run: |
+          target/release/cuwatch compare-files \
+            ci-results/baseline.json \
+            ci-results/current.json \
+            --threshold 10 \
+            --markdown ci-results/report.md
+
+      - name: Publish benchmark summary
+        if: always()
+        run: |
+          if [ -f ci-results/report.md ]; then
+            cat ci-results/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: regression-results
+          path: ci-results/
