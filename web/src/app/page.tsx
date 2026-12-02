@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Cpu,
 } from "lucide-react";
+import Link from "next/link";
 
 import BenchmarkExplorer from "../components/benchmark-explorer";
 
@@ -48,10 +49,30 @@ export default function Home() {
               <a href="#explorer" className="hover:text-white">
                 Explorer
               </a>
+              <Link
+                  href="/compare"
+                  className="hover:text-white"
+              >
+                Compare
+              </Link>
+              <Link
+                  href="/benchmarks"
+                  className="hover:text-white"
+              >
+                Benchmarks
+              </Link>
 
               <a href="#docs" className="hover:text-white">
                 Docs
               </a>
+              <Link
+                  href="/compare"
+                  className="flex items-center gap-2 rounded-lg border border-violet-500/40 px-5 py-3 text-violet-400 hover:bg-violet-500/10"
+              >
+                Compare your results
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
 
               <a
                   href="https://github.com/WiliamSong1/cuwatch"
@@ -128,6 +149,29 @@ export default function Home() {
           </section>
 
           <BenchmarkExplorer />
+          <section className="mt-20 rounded-xl border border-violet-500/20 bg-violet-500/5 p-8">
+            <p className="font-mono text-xs text-violet-400">
+              CUWATCH RESEARCH
+            </p>
+
+            <h2 className="mt-4 text-3xl font-semibold">
+              Explore real Solana program benchmarks.
+            </h2>
+
+            <p className="mt-4 max-w-2xl text-zinc-400">
+              Compare execution costs across Solana programs
+              using real SVM measurements, documented fixtures,
+              and downloadable benchmark datasets.
+            </p>
+
+            <Link
+                href="/benchmarks"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-violet-400 px-5 py-3 font-medium text-zinc-950 hover:bg-violet-300"
+            >
+              View benchmark library
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
 
           <section id="docs" className="scroll-mt-20 py-24">
             <p className="mb-3 font-mono text-sm text-violet-400">

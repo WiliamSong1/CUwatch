@@ -1,0 +1,13 @@
+{
+  "program": "spl-token",
+  "benchmarks": [
+    {
+      "name": "transfer",
+      "compute_units": 4645
+    },
+    {
+      "name": "transfer_checked",
+      "compute_units": 6173
+    }
+  ]
+}

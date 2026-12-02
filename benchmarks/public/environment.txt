@@ -1,0 +1,12 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Darwin arm64
+a2e6c0c36f775f92a4dfff958d421f47f6e5aa49
+ M web/src/app/page.tsx
+ M web/src/lib/benchmarks.ts
+?? benchmarks/public/dependency-tree.txt
+?? benchmarks/public/environment.txt
+?? benchmarks/public/program-fingerprints.txt
+?? benchmarks/public/runtime-fingerprint.txt
+?? web/src/app/compare/
+?? web/src/components/benchmark-comparison.tsx
