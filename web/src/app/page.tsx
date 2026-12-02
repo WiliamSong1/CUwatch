@@ -31,6 +31,12 @@ const features = [
     description:
         "Track program binaries, benchmark configurations, and runtime dependencies with SHA-256 fingerprints.",
   },
+  {
+    icon: Activity,
+    title: "CPI compute profiling",
+    description:
+        "Reconstruct nested program execution trees and identify where Solana instructions consume compute units.",
+  },
 ];
 
 export default function Home() {
@@ -54,6 +60,12 @@ export default function Home() {
                   className="hover:text-white"
               >
                 Compare
+              </Link>
+              <Link
+                  href="/profiler"
+                  className="hover:text-white"
+              >
+                Profiler
               </Link>
               <Link
                   href="/benchmarks"
@@ -125,7 +137,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="mb-24 grid gap-4 md:grid-cols-3">
+          <section className="mb-24 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => {
               const Icon = feature.icon;
 
@@ -172,6 +184,29 @@ export default function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </section>
+          <section className="mt-20 rounded-xl border border-violet-500/20 bg-violet-500/5 p-8">
+            <p className="font-mono text-xs text-violet-400">
+              EXECUTION PROFILER
+            </p>
+
+            <h2 className="mt-4 text-3xl font-semibold">
+              Find the cost of every program invocation.
+            </h2>
+
+            <p className="mt-4 max-w-2xl text-zinc-400">
+              Explore nested Solana execution through
+              interactive compute flame graphs, program-level
+              aggregation, and runtime log analysis.
+            </p>
+
+            <Link
+                href="/profiler"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-violet-400 px-5 py-3 font-medium text-zinc-950 hover:bg-violet-300"
+            >
+              Open execution profiler
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </section>
 
           <section id="docs" className="scroll-mt-20 py-24">
             <p className="mb-3 font-mono text-sm text-violet-400">
@@ -187,6 +222,7 @@ export default function Home() {
               program, define benchmark scenarios, and export
               execution results for comparison.
             </p>
+
 
             <div className="mt-8 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 font-mono text-sm leading-loose">
               <p className="text-zinc-500">
