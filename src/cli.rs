@@ -72,6 +72,32 @@ pub enum Commands {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Reconstruct program invocation trees from runtime logs
+    ProfileLogs {
+        /// Path to a Solana runtime log file
+        logs: PathBuf,
+
+        /// Optional execution profile JSON output
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Execute and profile a configured Solana scenario
+    Profile {
+        /// Path to the benchmark configuration
+        config: PathBuf,
+
+        /// Scenario to execute
+        #[arg(long)]
+        scenario: String,
+
+        /// Optional execution profile JSON output
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+
+        /// Optional raw runtime log output
+        #[arg(long)]
+        logs: Option<PathBuf>,
+    },
 }
 #[derive(Debug, Clone, clap::ValueEnum)]
 pub enum TokenKind {

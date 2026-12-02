@@ -5,6 +5,8 @@ mod config_runner;
 mod fingerprint;
 mod markdown;
 mod metadata;
+mod profile_runner;
+mod profiler;
 mod regression;
 mod report;
 mod runner;
@@ -33,9 +35,14 @@ use report::print_budget_report;
 use cli::TokenKind;
 use markdown::generate_markdown;
 use metadata::BenchmarkMetadata;
+use profiler::parse_logs;
+use report::print_execution_profile;
 use sha2::{Digest, Sha256};
 use std::fs;
 use token_runner::{TokenProgram, run_token_benchmarks};
+
+use profile_runner::profile_scenario;
+use report::print_scenario_profile;
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
 
@@ -165,6 +172,59 @@ fn main() -> Result<ExitCode> {
             }
 
             Ok(ExitCode::SUCCESS)
+        }
+        Commands::ProfileLogs { logs, output } => {
+            let contents = fs::read_to_string(&logs)
+                .with_context(|| format!("Failed to read {}", logs.display()))?;
+
+            let profile = parse_logs(&contents)?;
+
+            print_execution_profile(&profile);
+
+            if let Some(path) = output {
+                let json = serde_json::to_string_pretty(&profile)?;
+
+                fs::write(&path, json)
+                    .with_context(|| format!("Failed to write {}", path.display()))?;
+
+                println!("Profile saved to {}", path.display());
+            }
+
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Profile {
+            config,
+            scenario,
+            output,
+            logs,
+        } => {
+            let config = load_config(&config)?;
+
+            let result = profile_scenario(&config, &scenario)?;
+
+            print_scenario_profile(&result);
+
+            if let Some(path) = logs {
+                fs::write(&path, result.logs.join("\n"))
+                    .with_context(|| format!("Failed to save logs to {}", path.display()))?;
+
+                println!("Runtime logs saved to {}", path.display());
+            }
+
+            if let Some(path) = output {
+                let json = serde_json::to_string_pretty(&result)?;
+
+                fs::write(&path, json)
+                    .with_context(|| format!("Failed to save profile to {}", path.display()))?;
+
+                println!("Profile saved to {}", path.display());
+            }
+
+            if result.execution_success {
+                Ok(ExitCode::SUCCESS)
+            } else {
+                Ok(ExitCode::FAILURE)
+            }
         }
     }
 }

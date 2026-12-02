@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "program": "compute-demo",
+  "program_id": "11111111111111111111111111111112",
+  "scenario": "single_log",
+  "engine": "mollusk",
+  "program_sha256": "a066a887ddc54653a491a4b90a9cda6578af27304abc57d995a0173f819a7e94",
+  "runtime_compute_units": 170,
+  "logged_compute_units": 170,
+  "accounting_matches": true,
+  "execution_success": true,
+  "execution_result": "Success",
+  "profile": {
+    "roots": [
+      {
+        "program_id": "11111111111111111111111111111112",
+        "depth": 1,
+        "inclusive_cu": 170,
+        "exclusive_cu": 170,
+        "success": true,
+        "children": []
+      }
+    ],
+    "total_cu": 170,
+    "invocation_count": 1,
+    "max_depth": 1,
+    "complete_attribution": true
+  },
+  "logs": [
+    "Program 11111111111111111111111111111112 invoke [1]",
+    "Program log: Operation completed",
+    "Program 11111111111111111111111111111112 consumed 170 of 1400000 compute units",
+    "Program 11111111111111111111111111111112 success"
+  ]
+}

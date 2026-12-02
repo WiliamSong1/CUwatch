@@ -115,3 +115,94 @@ pub fn print_budget_report(budgets: &[crate::config_runner::BudgetResult]) {
 
     println!("Budget violations: {}", violations);
 }
+pub fn print_execution_profile(profile: &crate::profiler::ExecutionProfile) {
+    println!("\nCUWatch — Execution Profile");
+    println!("{}", "-".repeat(65));
+
+    match profile.total_cu {
+        Some(total) => {
+            println!("Total logged compute: {} CU", total);
+        }
+        None => {
+            println!("Total logged compute: unknown");
+        }
+    }
+
+    println!("Invocations: {}", profile.invocation_count);
+
+    println!("Maximum depth: {}", profile.max_depth);
+
+    println!("Complete attribution: {}", profile.complete_attribution);
+
+    println!("{}", "-".repeat(65));
+
+    for root in &profile.roots {
+        print_invocation(root, 0);
+    }
+}
+
+fn print_invocation(invocation: &crate::profiler::Invocation, indent: usize) {
+    let padding = "  ".repeat(indent);
+
+    let inclusive = invocation
+        .inclusive_cu
+        .map(|value| format!("{} CU", value))
+        .unwrap_or_else(|| "unknown".to_string());
+
+    let exclusive = invocation
+        .exclusive_cu
+        .map(|value| format!("{} CU", value))
+        .unwrap_or_else(|| "unknown".to_string());
+
+    let status = if invocation.success {
+        "SUCCESS"
+    } else {
+        "FAILED"
+    };
+
+    println!("{}{} [{}]", padding, invocation.program_id, status);
+
+    println!(
+        "{}  Inclusive: {} | Exclusive: {}",
+        padding, inclusive, exclusive
+    );
+
+    for child in &invocation.children {
+        print_invocation(child, indent + 1);
+    }
+}
+pub fn print_scenario_profile(result: &crate::profile_runner::ScenarioProfile) {
+    println!("\nCUWatch — Live Runtime Profile");
+
+    println!("Program: {}", result.program);
+    println!("Program ID: {}", result.program_id);
+    println!("Scenario: {}", result.scenario);
+    println!("Engine: {}", result.engine);
+
+    println!("Execution result: {}", result.execution_result);
+
+    println!("Runtime compute: {} CU", result.runtime_compute_units);
+
+    match result.accounting_matches {
+        Some(true) => {
+            println!("Accounting: MATCH");
+        }
+
+        Some(false) => {
+            println!(
+                "Accounting: MISMATCH \
+                 (runtime and log totals differ)"
+            );
+        }
+
+        None => {
+            println!("Accounting: UNKNOWN");
+        }
+    }
+
+    println!("Runtime log messages: {}", result.logs.len());
+
+    println!("Program SHA-256: {}", result.program_sha256);
+
+    print_execution_profile(&result.profile);
+}

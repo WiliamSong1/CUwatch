@@ -1,0 +1,33 @@
+{
+  "roots": [
+    {
+      "program_id": "ParentProgram",
+      "depth": 1,
+      "inclusive_cu": 25000,
+      "exclusive_cu": 13000,
+      "success": true,
+      "children": [
+        {
+          "program_id": "TokenProgram",
+          "depth": 2,
+          "inclusive_cu": 6000,
+          "exclusive_cu": 6000,
+          "success": true,
+          "children": []
+        },
+        {
+          "program_id": "TokenProgram",
+          "depth": 2,
+          "inclusive_cu": 6000,
+          "exclusive_cu": 6000,
+          "success": true,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "total_cu": 25000,
+  "invocation_count": 3,
+  "max_depth": 2,
+  "complete_attribution": true
+}

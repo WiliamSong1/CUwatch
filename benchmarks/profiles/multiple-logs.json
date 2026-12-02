@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "program": "compute-demo",
+  "program_id": "11111111111111111111111111111112",
+  "scenario": "multiple_logs",
+  "engine": "mollusk",
+  "program_sha256": "a066a887ddc54653a491a4b90a9cda6578af27304abc57d995a0173f819a7e94",
+  "runtime_compute_units": 2130,
+  "logged_compute_units": 2130,
+  "accounting_matches": true,
+  "execution_success": true,
+  "execution_result": "Success",
+  "profile": {
+    "roots": [
+      {
+        "program_id": "11111111111111111111111111111112",
+        "depth": 1,
+        "inclusive_cu": 2130,
+        "exclusive_cu": 2130,
+        "success": true,
+        "children": []
+      }
+    ],
+    "total_cu": 2130,
+    "invocation_count": 1,
+    "max_depth": 1,
+    "complete_attribution": true
+  },
+  "logs": [
+    "Program 11111111111111111111111111111112 invoke [1]",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program log: Operation completed",
+    "Program 11111111111111111111111111111112 consumed 2130 of 1400000 compute units",
+    "Program 11111111111111111111111111111112 success"
+  ]
+}

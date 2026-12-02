@@ -9,8 +9,7 @@ use solana_sdk::{
 
 use crate::benchmark::{Benchmark, BenchmarkSuite};
 
-use crate::config::BenchmarkConfig;
-
+use crate::config::{BenchmarkConfig, ScenarioConfig};
 #[derive(Debug)]
 pub struct BudgetResult {
     pub name: String,
@@ -56,33 +55,7 @@ pub fn run_config(config: &BenchmarkConfig) -> Result<ConfigRunResult> {
     let mut budgets = Vec::new();
 
     for scenario in &config.scenarios {
-        let mut account_metas = Vec::new();
-        let mut accounts = Vec::new();
-
-        for fixture in &scenario.accounts {
-            let address = fixture.address.parse::<Pubkey>()?;
-
-            let owner = fixture.owner.parse::<Pubkey>()?;
-
-            let meta = AccountMeta {
-                pubkey: address,
-                is_signer: fixture.is_signer,
-                is_writable: fixture.is_writable,
-            };
-
-            let account = Account {
-                lamports: fixture.lamports,
-                data: fixture.data.clone(),
-                owner,
-                executable: false,
-                rent_epoch: 0,
-            };
-
-            account_metas.push(meta);
-            accounts.push((address, account));
-        }
-
-        let instruction = Instruction::new_with_bytes(program_id, &scenario.data, account_metas);
+        let (instruction, accounts) = build_scenario(program_id, scenario)?;
 
         let result = mollusk.process_instruction(&instruction, &accounts);
 
@@ -116,4 +89,38 @@ pub fn run_config(config: &BenchmarkConfig) -> Result<ConfigRunResult> {
         },
         budgets,
     })
+}
+pub(crate) fn build_scenario(
+    program_id: Pubkey,
+    scenario: &ScenarioConfig,
+) -> Result<(Instruction, Vec<(Pubkey, Account)>)> {
+    let mut account_metas = Vec::new();
+    let mut accounts = Vec::new();
+
+    for fixture in &scenario.accounts {
+        let address = fixture.address.parse::<Pubkey>()?;
+
+        let owner = fixture.owner.parse::<Pubkey>()?;
+
+        account_metas.push(AccountMeta {
+            pubkey: address,
+            is_signer: fixture.is_signer,
+            is_writable: fixture.is_writable,
+        });
+
+        accounts.push((
+            address,
+            Account {
+                lamports: fixture.lamports,
+                data: fixture.data.clone(),
+                owner,
+                executable: false,
+                rent_epoch: 0,
+            },
+        ));
+    }
+
+    let instruction = Instruction::new_with_bytes(program_id, &scenario.data, account_metas);
+
+    Ok((instruction, accounts))
 }

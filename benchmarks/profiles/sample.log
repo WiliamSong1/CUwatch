@@ -1,0 +1,12 @@
+Program ParentProgram invoke [1]
+Program log: Instruction: Swap
+Program TokenProgram invoke [2]
+Program log: Instruction: Transfer
+Program TokenProgram consumed 6000 of 180000 compute units
+Program TokenProgram success
+Program TokenProgram invoke [2]
+Program log: Instruction: Transfer
+Program TokenProgram consumed 6000 of 160000 compute units
+Program TokenProgram success
+Program ParentProgram consumed 25000 of 200000 compute units
+Program ParentProgram success
