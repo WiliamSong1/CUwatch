@@ -2,6 +2,7 @@ mod benchmark;
 mod cli;
 mod config;
 mod config_runner;
+mod cpi_runner;
 mod fingerprint;
 mod markdown;
 mod metadata;
@@ -41,6 +42,7 @@ use sha2::{Digest, Sha256};
 use std::fs;
 use token_runner::{TokenProgram, run_token_benchmarks};
 
+use cpi_runner::run_cpi_profile;
 use profile_runner::profile_scenario;
 use report::print_scenario_profile;
 fn main() -> Result<ExitCode> {
@@ -221,6 +223,38 @@ fn main() -> Result<ExitCode> {
             }
 
             if result.execution_success {
+                Ok(ExitCode::SUCCESS)
+            } else {
+                Ok(ExitCode::FAILURE)
+            }
+        }
+        Commands::ProfileCpi {
+            program,
+            transfers,
+            output,
+            logs,
+        } => {
+            let result = run_cpi_profile(&program, transfers)?;
+
+            print_scenario_profile(&result);
+
+            if let Some(path) = logs {
+                fs::write(&path, result.logs.join("\n"))
+                    .with_context(|| format!("Failed to write {}", path.display()))?;
+
+                println!("Runtime logs saved to {}", path.display());
+            }
+
+            if let Some(path) = output {
+                let json = serde_json::to_string_pretty(&result)?;
+
+                fs::write(&path, json)
+                    .with_context(|| format!("Failed to write {}", path.display()))?;
+
+                println!("Profile saved to {}", path.display());
+            }
+
+            if result.accounting_matches == Some(true) && result.profile.complete_attribution {
                 Ok(ExitCode::SUCCESS)
             } else {
                 Ok(ExitCode::FAILURE)

@@ -52,7 +52,13 @@ jobs:
             --arch v0 \
             --tools-version v1.57 \
             -- --locked
-
+      - name: Compile CPI demo program
+        working-directory: programs/cpi-demo
+        run: |
+          cargo build-sbf \
+            --arch v0 \
+            --tools-version v1.57 \
+            -- --locked
       - name: Run tests
         run: cargo test --locked -- --include-ignored
 

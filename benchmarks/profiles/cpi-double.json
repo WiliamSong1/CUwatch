@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "program": "cpi-demo",
+  "program_id": "4NwnA4HWZurKyXWNowJwYmb9CwX4gBKzwQKov1ExMf8M",
+  "scenario": "2_transfers",
+  "engine": "mollusk",
+  "program_sha256": "077fa92cb889a365dcf75074c2a2e3719e4f3ee3281c7ee739bea602d344c23b",
+  "runtime_compute_units": 17317,
+  "logged_compute_units": 17317,
+  "accounting_matches": true,
+  "execution_success": true,
+  "execution_result": "Success",
+  "profile": {
+    "roots": [
+      {
+        "program_id": "4NwnA4HWZurKyXWNowJwYmb9CwX4gBKzwQKov1ExMf8M",
+        "depth": 1,
+        "inclusive_cu": 17317,
+        "exclusive_cu": 4971,
+        "success": true,
+        "children": [
+          {
+            "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "depth": 2,
+            "inclusive_cu": 6173,
+            "exclusive_cu": 6173,
+            "success": true,
+            "children": []
+          },
+          {
+            "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "depth": 2,
+            "inclusive_cu": 6173,
+            "exclusive_cu": 6173,
+            "success": true,
+            "children": []
+          }
+        ]
+      }
+    ],
+    "total_cu": 17317,
+    "invocation_count": 3,
+    "max_depth": 2,
+    "complete_attribution": true
+  },
+  "logs": [
+    "Program 4NwnA4HWZurKyXWNowJwYmb9CwX4gBKzwQKov1ExMf8M invoke [1]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program log: Instruction: TransferChecked",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 6173 of 1397184 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program log: Instruction: TransferChecked",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 6173 of 1389255 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program log: CPI execution completed",
+    "Program 4NwnA4HWZurKyXWNowJwYmb9CwX4gBKzwQKov1ExMf8M consumed 17317 of 1400000 compute units",
+    "Program 4NwnA4HWZurKyXWNowJwYmb9CwX4gBKzwQKov1ExMf8M success"
+  ]
+}

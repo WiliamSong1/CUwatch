@@ -98,6 +98,23 @@ pub enum Commands {
         #[arg(long)]
         logs: Option<PathBuf>,
     },
+    /// Profile real SPL Token cross-program invocations
+    ProfileCpi {
+        /// Path to the compiled CPI demo program
+        program: PathBuf,
+
+        /// Number of token transfers to execute
+        #[arg(long, default_value_t = 2)]
+        transfers: u8,
+
+        /// Optional execution profile JSON output
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+
+        /// Optional raw runtime logs
+        #[arg(long)]
+        logs: Option<PathBuf>,
+    },
 }
 #[derive(Debug, Clone, clap::ValueEnum)]
 pub enum TokenKind {

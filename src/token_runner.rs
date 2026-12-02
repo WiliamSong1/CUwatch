@@ -47,7 +47,7 @@ impl TokenProgram {
     }
 }
 
-fn create_account(mollusk: &Mollusk, program_id: Pubkey, data: Vec<u8>) -> Account {
+pub(crate) fn create_account(mollusk: &Mollusk, program_id: Pubkey, data: Vec<u8>) -> Account {
     Account {
         lamports: mollusk.sysvars.rent.minimum_balance(data.len()),
         data,
@@ -57,7 +57,7 @@ fn create_account(mollusk: &Mollusk, program_id: Pubkey, data: Vec<u8>) -> Accou
     }
 }
 
-fn create_token_data(mint: Pubkey, owner: Pubkey, amount: u64) -> Result<Vec<u8>> {
+pub(crate) fn create_token_data(mint: Pubkey, owner: Pubkey, amount: u64) -> Result<Vec<u8>> {
     let mut data = vec![0; TokenAccount::LEN];
 
     let state = TokenAccount {
