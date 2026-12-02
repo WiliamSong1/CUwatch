@@ -1,27 +1,39 @@
-use serde::{Deserialize, Serialize};
-
 mod benchmark;
+mod cli;
 mod regression;
 mod report;
 
 use anyhow::Result;
+use clap::Parser;
+use std::process::ExitCode;
+
 use benchmark::Benchmark;
+use cli::{Cli, Commands};
 use regression::compare;
 use report::print_report;
 
-fn main() -> Result<()> {
-    let baseline = Benchmark::new("swap", 80_000);
-    let current = Benchmark::new("swap", 100_000);
+fn main() -> Result<ExitCode> {
+    let cli = Cli::parse();
 
-    let threshold = 10.0;
+    match cli.command {
+        Commands::Compare {
+            name,
+            baseline,
+            current,
+            threshold,
+        } => {
+            let baseline = Benchmark::new(&name, baseline);
+            let current = Benchmark::new(&name, current);
 
-    let result = compare(
-        &baseline,
-        &current,
-        threshold,
-    )?;
+            let result = compare(&baseline, &current, threshold)?;
 
-    print_report(&result);
+            print_report(&result);
 
-    Ok(())
+            if result.is_regression {
+                Ok(ExitCode::FAILURE)
+            } else {
+                Ok(ExitCode::SUCCESS)
+            }
+        }
+    }
 }

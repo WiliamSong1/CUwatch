@@ -1,5 +1,5 @@
 use crate::benchmark::Benchmark;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 #[derive(Debug)]
 pub struct Regression {
@@ -11,11 +11,7 @@ pub struct Regression {
     pub is_regression: bool,
 }
 
-pub fn compare(
-    baseline: &Benchmark,
-    current: &Benchmark,
-    threshold: f64,
-) -> Result<Regression> {
+pub fn compare(baseline: &Benchmark, current: &Benchmark, threshold: f64) -> Result<Regression> {
     if baseline.name != current.name {
         bail!("Cannot compare different benchmarks");
     }
@@ -28,11 +24,9 @@ pub fn compare(
         bail!("Invalid regression threshold");
     }
 
-    let delta = current.compute_units as i128
-        - baseline.compute_units as i128;
+    let delta = current.compute_units as i128 - baseline.compute_units as i128;
 
-    let percent_change =
-        delta as f64 / baseline.compute_units as f64 * 100.0;
+    let percent_change = delta as f64 / baseline.compute_units as f64 * 100.0;
 
     Ok(Regression {
         name: baseline.name.clone(),
