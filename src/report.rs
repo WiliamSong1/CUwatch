@@ -85,3 +85,33 @@ pub fn print_benchmark_suite(suite: &crate::benchmark::BenchmarkSuite) {
 
     println!("Scenarios executed: {}", suite.benchmarks.len());
 }
+pub fn print_budget_report(budgets: &[crate::config_runner::BudgetResult]) {
+    if budgets.is_empty() {
+        return;
+    }
+
+    println!("\nCUWatch — Compute Budgets");
+    println!("{}", "-".repeat(65));
+
+    println!(
+        "{:<20} {:>12} {:>12} {:>10}",
+        "Scenario", "Consumed", "Budget", "Status"
+    );
+
+    println!("{}", "-".repeat(65));
+
+    for budget in budgets {
+        let status = if budget.exceeded { "FAIL" } else { "PASS" };
+
+        println!(
+            "{:<20} {:>12} {:>12} {:>10}",
+            budget.name, budget.consumed, budget.budget, status,
+        );
+    }
+
+    println!("{}", "-".repeat(65));
+
+    let violations = budgets.iter().filter(|budget| budget.exceeded).count();
+
+    println!("Budget violations: {}", violations);
+}

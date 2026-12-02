@@ -48,4 +48,13 @@ pub enum Commands {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Execute scenarios from a TOML configuration
+    RunConfig {
+        /// Path to the benchmark configuration
+        config: PathBuf,
+
+        /// Optional JSON output file
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
 }

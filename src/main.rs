@@ -5,6 +5,10 @@ mod report;
 mod runner;
 mod suite;
 
+mod config;
+mod config_runner;
+mod fingerprint;
+
 use anyhow::Result;
 use clap::Parser;
 use std::process::ExitCode;
@@ -18,6 +22,11 @@ use report::{print_benchmark_suite, print_report, print_suite_report};
 use runner::run_demo;
 
 use suite::{compare_suites, load_suite, save_suite};
+
+use config::load_config;
+use config_runner::run_config;
+use fingerprint::hash_file;
+use report::print_budget_report;
 
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
@@ -78,6 +87,37 @@ fn main() -> Result<ExitCode> {
             }
 
             Ok(ExitCode::SUCCESS)
+        }
+        Commands::RunConfig { config, output } => {
+            let config_hash = hash_file(&config)?;
+
+            let benchmark_config = load_config(&config)?;
+
+            let binary_hash = hash_file(&benchmark_config.program.binary)?;
+
+            let result = run_config(&benchmark_config)?;
+
+            print_benchmark_suite(&result.suite);
+
+            print_budget_report(&result.budgets);
+
+            println!("\nProgram SHA-256: {}", binary_hash);
+
+            println!("Config SHA-256:  {}", config_hash);
+
+            if let Some(path) = output {
+                save_suite(&result.suite, &path)?;
+
+                println!("Results saved to {}", path.display());
+            }
+
+            let failed = result.budgets.iter().any(|budget| budget.exceeded);
+
+            if failed {
+                Ok(ExitCode::FAILURE)
+            } else {
+                Ok(ExitCode::SUCCESS)
+            }
         }
     }
 }

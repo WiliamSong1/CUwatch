@@ -1,0 +1,27 @@
+[program]
+name = "compute-demo"
+binary = "programs/compute-demo/target/deploy/compute_demo.so"
+id = "11111111111111111111111111111112"
+
+[[scenarios]]
+name = "single_log"
+data = [0]
+compute_budget = 1000
+
+[[scenarios]]
+name = "multiple_logs"
+data = [1]
+compute_budget = 1
+
+[[scenarios]]
+name = "read_account"
+data = [2]
+compute_budget = 10000
+
+[[scenarios.accounts]]
+address = "11111111111111111111111111111113"
+owner = "11111111111111111111111111111112"
+lamports = 10000000
+data = [42, 10, 20, 30]
+is_signer = false
+is_writable = false
