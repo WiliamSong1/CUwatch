@@ -208,6 +208,67 @@ mod tests {
 
         assert!(report.comparisons.iter().all(|r| r.delta == 0));
     }
+
+    fn make_metadata() -> crate::metadata::BenchmarkMetadata {
+        crate::metadata::BenchmarkMetadata {
+            schema_version: 1,
+            cuwatch_version: "0.1.0".to_string(),
+            engine: "mollusk".to_string(),
+            runtime_lock_sha256: "a".repeat(64),
+            program_sha256: "b".repeat(64),
+            config_sha256: "c".repeat(64),
+        }
+    }
+
+    #[test]
+    fn allows_program_binary_changes() {
+        let mut baseline = make_suite(vec![Benchmark::new("swap", 80_000)]);
+
+        baseline.metadata = Some(make_metadata());
+
+        let mut current = baseline.clone();
+
+        current.metadata.as_mut().unwrap().program_sha256 = "d".repeat(64);
+
+        assert!(validate_compatibility(&baseline, &current).is_ok());
+    }
+
+    #[test]
+    fn rejects_runtime_changes() {
+        let mut baseline = make_suite(vec![Benchmark::new("swap", 80_000)]);
+
+        baseline.metadata = Some(make_metadata());
+
+        let mut current = baseline.clone();
+
+        current.metadata.as_mut().unwrap().runtime_lock_sha256 = "d".repeat(64);
+
+        assert!(validate_compatibility(&baseline, &current).is_err());
+    }
+
+    #[test]
+    fn rejects_configuration_changes() {
+        let mut baseline = make_suite(vec![Benchmark::new("swap", 80_000)]);
+
+        baseline.metadata = Some(make_metadata());
+
+        let mut current = baseline.clone();
+
+        current.metadata.as_mut().unwrap().config_sha256 = "d".repeat(64);
+
+        assert!(validate_compatibility(&baseline, &current).is_err());
+    }
+
+    #[test]
+    fn rejects_mixed_metadata_formats() {
+        let mut baseline = make_suite(vec![Benchmark::new("swap", 80_000)]);
+
+        let current = baseline.clone();
+
+        baseline.metadata = Some(make_metadata());
+
+        assert!(validate_compatibility(&baseline, &current).is_err());
+    }
 }
 pub fn validate_compatibility(baseline: &BenchmarkSuite, current: &BenchmarkSuite) -> Result<()> {
     match (&baseline.metadata, &current.metadata) {

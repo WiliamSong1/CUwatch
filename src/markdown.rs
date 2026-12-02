@@ -72,3 +72,33 @@ pub fn generate_markdown(report: &SuiteReport) -> String {
 
     output
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::benchmark::Benchmark;
+    use crate::regression::compare;
+
+    #[test]
+    fn markdown_reports_regression() {
+        let baseline = Benchmark::new("swap", 80_000);
+        let current = Benchmark::new("swap", 100_000);
+
+        let regression = compare(&baseline, &current, 10.0).unwrap();
+
+        let report = SuiteReport {
+            program: "example-amm".to_string(),
+            comparisons: vec![regression],
+            added: vec![],
+            removed: vec![],
+        };
+
+        let markdown = generate_markdown(&report);
+
+        assert!(markdown.contains("swap"));
+        assert!(markdown.contains("+25.00%"));
+        assert!(markdown.contains("FAIL"));
+        assert!(markdown.contains("80000"));
+        assert!(markdown.contains("100000"));
+    }
+}
