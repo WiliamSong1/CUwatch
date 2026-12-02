@@ -127,11 +127,13 @@ export default function Home() {
               OPEN-SOURCE SOLANA INFRASTRUCTURE
             </div>
 
-            Every compute
-            <br />
-            <span className="text-violet-400">
-  unit counts.
-</span>
+            <h1 className="max-w-4xl text-5xl font-bold tracking-tight md:text-7xl">
+              Every compute
+              <br />
+              <span className="text-violet-400">
+    unit counts.
+  </span>
+            </h1>
 
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
               Benchmark Solana programs, visualize cross-program
