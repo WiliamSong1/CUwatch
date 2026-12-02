@@ -14,3 +14,9 @@ impl Benchmark {
         }
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BenchmarkSuite {
+    pub program: String,
+    pub benchmarks: Vec<Benchmark>,
+}

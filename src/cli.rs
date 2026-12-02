@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -13,19 +14,28 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// Compare compute consumption between two benchmarks
+    /// Compare individual compute measurements
     Compare {
-        /// Name of the instruction
         #[arg(short, long)]
         name: String,
 
-        /// Baseline compute consumption
         #[arg(short, long)]
         baseline: u64,
 
-        /// Current compute consumption
         #[arg(short, long)]
         current: u64,
+
+        #[arg(short, long, default_value_t = 10.0)]
+        threshold: f64,
+    },
+
+    /// Compare two JSON benchmark suites
+    CompareFiles {
+        /// Baseline JSON file
+        baseline: PathBuf,
+
+        /// Current JSON file
+        current: PathBuf,
 
         /// Maximum allowed percentage increase
         #[arg(short, long, default_value_t = 10.0)]

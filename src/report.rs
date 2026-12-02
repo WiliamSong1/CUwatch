@@ -18,3 +18,52 @@ pub fn print_report(regression: &Regression) {
         println!("PASS: Within compute threshold");
     }
 }
+use crate::suite::SuiteReport;
+
+pub fn print_suite_report(report: &SuiteReport) {
+    println!("\nCUWatch — Benchmark Suite Report");
+    println!("Program: {}", report.program);
+    println!("{}", "-".repeat(72));
+
+    println!(
+        "{:<16} {:>12} {:>12} {:>10} {:>10}",
+        "Instruction", "Baseline", "Current", "Change", "Status"
+    );
+
+    println!("{}", "-".repeat(72));
+
+    for result in &report.comparisons {
+        let status = if result.is_regression { "FAIL" } else { "PASS" };
+
+        println!(
+            "{:<16} {:>12} {:>12} {:>+9.2}% {:>10}",
+            result.name, result.baseline_cu, result.current_cu, result.percent_change, status
+        );
+    }
+
+    println!("{}", "-".repeat(72));
+
+    let regressions = report
+        .comparisons
+        .iter()
+        .filter(|r| r.is_regression)
+        .count();
+
+    println!("Benchmarks compared: {}", report.comparisons.len());
+    println!("Regressions: {}", regressions);
+    println!("Passed: {}", report.comparisons.len() - regressions);
+
+    for name in &report.added {
+        println!("ADDED: {}", name);
+    }
+
+    for name in &report.removed {
+        println!("REMOVED: {}", name);
+    }
+
+    if regressions > 0 || !report.removed.is_empty() {
+        println!("\nFAIL: Benchmark suite failed");
+    } else {
+        println!("\nPASS: All comparisons passed");
+    }
+}

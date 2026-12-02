@@ -2,6 +2,7 @@ mod benchmark;
 mod cli;
 mod regression;
 mod report;
+mod suite;
 
 use anyhow::Result;
 use clap::Parser;
@@ -10,7 +11,8 @@ use std::process::ExitCode;
 use benchmark::Benchmark;
 use cli::{Cli, Commands};
 use regression::compare;
-use report::print_report;
+use report::{print_report, print_suite_report};
+use suite::{compare_suites, load_suite};
 
 fn main() -> Result<ExitCode> {
     let cli = Cli::parse();
@@ -30,6 +32,28 @@ fn main() -> Result<ExitCode> {
             print_report(&result);
 
             if result.is_regression {
+                Ok(ExitCode::FAILURE)
+            } else {
+                Ok(ExitCode::SUCCESS)
+            }
+        }
+
+        Commands::CompareFiles {
+            baseline,
+            current,
+            threshold,
+        } => {
+            let baseline_suite = load_suite(&baseline)?;
+            let current_suite = load_suite(&current)?;
+
+            let report = compare_suites(&baseline_suite, &current_suite, threshold)?;
+
+            print_suite_report(&report);
+
+            let failed =
+                report.comparisons.iter().any(|r| r.is_regression) || !report.removed.is_empty();
+
+            if failed {
                 Ok(ExitCode::FAILURE)
             } else {
                 Ok(ExitCode::SUCCESS)

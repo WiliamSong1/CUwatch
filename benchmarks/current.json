@@ -1,0 +1,21 @@
+{
+  "program": "example-amm",
+  "benchmarks": [
+    {
+      "name": "swap",
+      "compute_units": 100000
+    },
+    {
+      "name": "deposit",
+      "compute_units": 39000
+    },
+    {
+      "name": "withdraw",
+      "compute_units": 49000
+    },
+    {
+      "name": "initialize",
+      "compute_units": 62000
+    }
+  ]
+}
