@@ -1,0 +1,209 @@
+
+import {
+  Activity,
+  ArrowRight,
+  Code2,
+  Terminal,
+  GitPullRequest,
+  ShieldCheck,
+  Cpu,
+} from "lucide-react";
+
+import BenchmarkExplorer from "../components/benchmark-explorer";
+
+const features = [
+  {
+    icon: Cpu,
+    title: "Real SVM execution",
+    description:
+        "Execute compiled Solana programs locally using Mollusk and measure actual compute consumption.",
+  },
+  {
+    icon: GitPullRequest,
+    title: "Continuous benchmarking",
+    description:
+        "Compare base and head commits automatically and detect performance regressions in pull requests.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Reproducible results",
+    description:
+        "Track program binaries, benchmark configurations, and runtime dependencies with SHA-256 fingerprints.",
+  },
+];
+
+export default function Home() {
+  return (
+      <main className="min-h-screen bg-[#09090b] text-zinc-100">
+        <header className="border-b border-zinc-800">
+          <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+            <a href="#" className="flex items-center gap-2">
+              <Activity className="h-7 w-7 text-violet-400" />
+              <span className="text-xl font-semibold tracking-tight">
+              CUWatch
+            </span>
+            </a>
+
+            <div className="flex items-center gap-5 text-sm text-zinc-400">
+              <a href="#explorer" className="hover:text-white">
+                Explorer
+              </a>
+
+              <a href="#docs" className="hover:text-white">
+                Docs
+              </a>
+
+              <a
+                  href="https://github.com/WiliamSong1/cuwatch"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="CUWatch GitHub repository"
+              >
+                <Code2 className="h-5 w-5 hover:text-white" />
+              </a>
+            </div>
+          </nav>
+        </header>
+
+        <div className="mx-auto max-w-7xl px-6">
+          <section className="py-20 md:py-28">
+            <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/5 px-4 py-2 font-mono text-xs text-violet-400">
+              <span className="h-2 w-2 rounded-full bg-violet-400" />
+              OPEN-SOURCE SOLANA INFRASTRUCTURE
+            </div>
+
+            <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tighter md:text-7xl">
+              Performance is not
+              <br />
+              <span className="text-violet-400">
+              an afterthought.
+            </span>
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
+              Benchmark Solana programs, detect compute regressions,
+              and ship more efficient on-chain software.
+            </p>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a
+                  href="#explorer"
+                  className="flex items-center gap-2 rounded-lg bg-violet-400 px-5 py-3 font-medium text-zinc-950 hover:bg-violet-300"
+              >
+                Explore benchmarks
+                <ArrowRight className="h-4 w-4" />
+              </a>
+
+              <a
+                  href="#docs"
+                  className="flex items-center gap-2 rounded-lg border border-zinc-700 px-5 py-3 hover:bg-zinc-900"
+              >
+                <Terminal className="h-4 w-4" />
+                Get started
+              </a>
+            </div>
+          </section>
+
+          <section className="mb-24 grid gap-4 md:grid-cols-3">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+
+              return (
+                  <article
+                      key={feature.title}
+                      className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-6"
+                  >
+                    <Icon className="mb-5 h-6 w-6 text-violet-400" />
+
+                    <h2 className="mb-2 text-lg font-semibold">
+                      {feature.title}
+                    </h2>
+
+                    <p className="text-sm leading-relaxed text-zinc-400">
+                      {feature.description}
+                    </p>
+                  </article>
+              );
+            })}
+          </section>
+
+          <BenchmarkExplorer />
+
+          <section id="docs" className="scroll-mt-20 py-24">
+            <p className="mb-3 font-mono text-sm text-violet-400">
+              GET STARTED
+            </p>
+
+            <h2 className="text-3xl font-semibold">
+              Built for Solana developers.
+            </h2>
+
+            <p className="mt-4 max-w-2xl text-zinc-400">
+              Run CUWatch locally against your compiled Solana
+              program, define benchmark scenarios, and export
+              execution results for comparison.
+            </p>
+
+            <div className="mt-8 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 font-mono text-sm leading-loose">
+              <p className="text-zinc-500">
+                # Clone and build CUWatch
+              </p>
+              <p className="text-violet-300">
+                git clone https://github.com/WiliamSong1/cuwatch.git
+              </p>
+              <p>cd cuwatch</p>
+              <p>cargo build --release --locked</p>
+
+              <p className="mt-4 text-zinc-500">
+                # Compile the example Solana program
+              </p>
+              <p>
+                cd programs/compute-demo
+              </p>
+              <p>
+                cargo build-sbf --arch v0 --tools-version v1.57 -- --locked
+              </p>
+              <p>cd ../..</p>
+
+              <p className="mt-4 text-zinc-500">
+                # Execute benchmarks
+              </p>
+              <p>
+                ./target/release/cuwatch run-config cuwatch.toml
+              </p>
+            </div>
+
+            <a
+                href="https://github.com/WiliamSong1/cuwatch"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-8 inline-flex items-center gap-2 text-violet-400 hover:text-violet-300"
+            >
+              View source code
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </section>
+        </div>
+
+        <footer className="border-t border-zinc-800">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-zinc-500">
+            <div className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-violet-400" />
+              CUWatch
+            </div>
+
+            <p>Open-source performance intelligence for Solana.</p>
+
+            <a
+                href="https://github.com/WiliamSong1/cuwatch"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+            >
+              <Code2 className="h-5 w-5" />
+            </a>
+          </div>
+        </footer>
+      </main>
+  );
+}

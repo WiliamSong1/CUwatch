@@ -1,0 +1,39 @@
+{
+  "source": "GitHub Actions regression experiment",
+  "engine": "Mollusk",
+  "threshold": 10,
+  "baseline": {
+    "program": "compute-demo",
+    "benchmarks": [
+      {
+        "name": "single_log",
+        "compute_units": 170
+      },
+      {
+        "name": "multiple_logs",
+        "compute_units": 2130
+      },
+      {
+        "name": "read_account",
+        "compute_units": 736
+      }
+    ]
+  },
+  "current": {
+    "program": "compute-demo",
+    "benchmarks": [
+      {
+        "name": "single_log",
+        "compute_units": 170
+      },
+      {
+        "name": "multiple_logs",
+        "compute_units": 3160
+      },
+      {
+        "name": "read_account",
+        "compute_units": 736
+      }
+    ]
+  }
+}

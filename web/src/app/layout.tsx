@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "CUWatch — Solana Performance Intelligence",
+  description:
+      "Open-source compute benchmarking and regression detection for Solana programs.",
+};
+
+export default function RootLayout({
+                                     children,
+                                   }: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+      <html lang="en">
+      <body>{children}</body>
+      </html>
+  );
+}

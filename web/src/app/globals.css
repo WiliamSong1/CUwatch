@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  background: #09090b;
+  color: #fafafa;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #09090b;
+  color: #fafafa;
+}
+
+::selection {
+  background: #a78bfa;
+  color: #09090b;
+}
+
+button,
+a,
+input {
+  transition:
+          background-color 150ms ease,
+          color 150ms ease,
+          border-color 150ms ease;
+}
